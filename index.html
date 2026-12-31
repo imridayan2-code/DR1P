@@ -1,0 +1,1431 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>DR1P</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <style>
+      :root {
+        --bg: #000;
+        --fg: #fff;
+        --mu: #9a9da3;
+        --gl: rgba(255, 255, 255, 0.07);
+        --ln: rgba(215, 220, 228, 0.17);
+      }
+      [data-t="light"] {
+        --bg: #eef0f3;
+        --fg: #090a0c;
+        --mu: #5c6068;
+        --gl: rgba(255, 255, 255, 0.75);
+        --ln: rgba(0, 0, 0, 0.1);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          16px/1.45 -apple-system,
+          system-ui,
+          sans-serif;
+        padding: calc(env(safe-area-inset-top) + 16px) 16px
+          calc(env(safe-area-inset-bottom) + 100px);
+        max-width: 540px;
+        margin: auto;
+      }
+      header {
+        direction: ltr;
+        text-align: right;
+        font-size: 30px;
+        font-weight: 900;
+        letter-spacing: 3px;
+      }
+      header small {
+        display: block;
+        font-size: 11px;
+        font-weight: 400;
+        letter-spacing: 1px;
+        color: var(--mu);
+      }
+      header b {
+        background: linear-gradient(
+          175deg,
+          #fff,
+          #8d929b 45%,
+          #f4f6f8 55%,
+          #666b74
+        );
+        -webkit-background-clip: text;
+        color: transparent;
+        font-size: 38px;
+        filter: drop-shadow(0 0 1px #777);
+      }
+      h1 {
+        font-size: 28px;
+        margin: 18px 0 4px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 22px 0 10px;
+      }
+      p,
+      .mu {
+        color: var(--mu);
+      }
+      .card {
+        background: var(--gl);
+        border: 1px solid var(--ln);
+        border-radius: 24px;
+        padding: 16px;
+        margin-top: 10px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--gl);
+        border: 1px solid var(--ln);
+        border-radius: 14px;
+        padding: 11px 14px;
+        min-height: 44px;
+      }
+      input,
+      select {
+        width: 100%;
+        font-size: 16px;
+      }
+      option {
+        color: #000;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--mu);
+        margin-top: 8px;
+      }
+      button.p {
+        background: linear-gradient(160deg, #fff, #b9bec7);
+        color: #000;
+        font-weight: 700;
+        border: 0;
+      }
+      button:active {
+        transform: scale(0.96);
+      }
+      button {
+        transition: transform 0.15s;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .row > select {
+        flex: 1;
+        width: auto;
+      }
+      .grid {
+        columns: 2;
+        column-gap: 10px;
+        margin-top: 12px;
+      }
+      .it {
+        break-inside: avoid;
+        margin-bottom: 10px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: var(--gl);
+        border: 1px solid var(--ln);
+        position: relative;
+      }
+      .it img {
+        width: 100%;
+        display: block;
+      }
+      .it div {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      .it.lock {
+        border: 2px solid #dfe3ea;
+      }
+      .it.off img {
+        opacity: 0.35;
+      }
+      nav {
+        position: fixed;
+        z-index: 5;
+        bottom: calc(env(safe-area-inset-bottom) + 8px);
+        left: 10px;
+        right: 10px;
+        max-width: 520px;
+        margin: auto;
+        display: flex;
+        background: var(--gl);
+        backdrop-filter: blur(24px) saturate(1.6);
+        -webkit-backdrop-filter: blur(24px) saturate(1.6);
+        border: 1px solid var(--ln);
+        border-radius: 30px;
+        padding: 6px;
+      }
+      nav button {
+        flex: 1;
+        border: 0;
+        background: none;
+        padding: 8px 0;
+        font-size: 13px;
+        color: var(--mu);
+        border-radius: 24px;
+      }
+      nav button.on {
+        background: var(--gl);
+        color: var(--fg);
+        font-weight: 700;
+      }
+      dialog {
+        width: min(94vw, 480px);
+        max-height: 85dvh;
+        margin: auto;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--ln);
+        border-radius: 28px;
+        padding: 18px;
+      }
+      dialog::backdrop {
+        background: #000b;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--ln);
+        padding-bottom: 14px;
+      }
+      header small {
+        letter-spacing: 1.4px;
+      }
+      header button {
+        font-size: 15px;
+      }
+      nav button svg {
+        width: 21px;
+        display: block;
+        margin: 0 auto 3px;
+      }
+      nav {
+        background: color-mix(in srgb, var(--bg) 83%, transparent);
+      }
+      .it img,
+      dialog img,
+      .tile {
+        background: #e8e9ed;
+        object-fit: contain;
+      }
+      .it img {
+        aspect-ratio: 1;
+      }
+      .row > * {
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+      }
+      main {
+        overflow-wrap: anywhere;
+      }
+      .hero {
+        background:
+          radial-gradient(ellipse at 80% 0%, #52555d, transparent 70%), #17191f;
+        color: white;
+        padding: 23px;
+        border-radius: 26px;
+        margin: 18px 0;
+      }
+      .hero p {
+        color: #ddd;
+      }
+      .hero small {
+        letter-spacing: 3px;
+        font-size: 11px;
+      }
+      .hero svg {
+        display: block;
+        margin: auto;
+        width: 85%;
+        max-height: 210px;
+      }
+      .hero button {
+        width: 100%;
+      }
+      .strip {
+        display: flex;
+        overflow: auto;
+        gap: 8px;
+        padding: 10px 0;
+      }
+      .tile {
+        flex: none;
+        width: 73px;
+        height: 78px;
+        padding: 4px;
+      }
+      .tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .chosen {
+        box-shadow: inset 0 0 0 4px #829ed9;
+      }
+      canvas {
+        width: 100%;
+        display: block;
+        border-radius: 18px;
+        touch-action: none;
+      }
+      .cal {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        text-align: center;
+        gap: 3px;
+      }
+      .cal button {
+        padding: 0;
+      }
+      a {
+        color: inherit;
+      }
+      input[type="checkbox"] {
+        width: 22px;
+        min-height: 22px;
+        vertical-align: middle;
+        margin-left: 10px;
+      }
+      label {
+        color: var(--fg);
+        font-size: 15px;
+      }
+      .card {
+        overflow: hidden;
+      }
+      .row button {
+        flex: auto;
+      }
+      button:disabled {
+        opacity: 0.4;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>DR<b>1</b>P<small>Your closet. Your rules.</small></div>
+      <button data-a="add">＋ פריט</button>
+    </header>
+    <main></main>
+    <nav></nav>
+    <dialog></dialog>
+    <input type="file" id="pic" accept="image/*" hidden /><input
+      type="file"
+      id="res"
+      accept=".json"
+      hidden
+    />
+    <script>
+      const $ = (s) => document.querySelector(s),
+        CAT = {
+          top: "חולצה",
+          bottom: "מכנסיים",
+          shoes: "נעליים",
+          outer: "שכבה עליונה",
+          acc: "אקססוריז",
+        },
+        STY = ["סטריט", "באגי", "קז׳ואל", "ספורט", "אלגנט"],
+        SEA = ["כל השנה", "קיץ", "חורף"],
+        OCC = ["בית ספר", "יום רגיל", "ספורט", "יציאה", "אירוע מיוחד"],
+        COL = [
+          "שחור",
+          "לבן",
+          "אפור",
+          "בז׳",
+          "חום",
+          "כחול",
+          "כחול כהה",
+          "אדום",
+          "כתום",
+          "צהוב",
+          "ירוק",
+          "סגול",
+          "ורוד",
+        ],
+        NEU = COL.slice(0, 7),
+        FT = { fresh: "רענן", warm: "חם ומתוק", all: "לכל מזג אוויר" };
+      const F = (name, type, special) => ({ name, type, special });
+      let S = {
+          wish: [],
+          trip: null,
+          outfits: [],
+          log: [],
+          occ: [],
+          pref: "סטריט",
+          theme: "dark",
+          seen: 0,
+          frags: [
+            F("Louis Vuitton L’Immensité", "fresh", 1),
+            F("Valentino Uomo Born in Roma Intense", "warm"),
+            F("Stronger With You Intensely", "warm"),
+            F("Liquid Brun", "warm"),
+            F("JPG Le Male Le Parfum", "warm"),
+            F("Versace Eros", "all"),
+            F("Lattafa Fakhar", "fresh"),
+            F("Lattafa Asad Elixir", "warm"),
+            F("Afnan 9PM", "warm"),
+            F("French Avenue Vulcan", "all"),
+            F("Club de Nuit Intense Man EDP", "fresh"),
+          ],
+        },
+        I = [],
+        db,
+        W,
+        tab = "home",
+        cur = [],
+        lock = new Set(),
+        occ = OCC[0],
+        flt = { q: "", c: "", s: "new" };
+      const esc = (s) =>
+          String(s ?? "").replace(
+            /[&<>"']/g,
+            (c) => "&#" + c.charCodeAt(0) + ";",
+          ),
+        day = (d = new Date()) =>
+          [
+            d.getFullYear(),
+            String(d.getMonth() + 1).padStart(2, "0"),
+            String(d.getDate()).padStart(2, "0"),
+          ].join("-"),
+        opts = (a, v) =>
+          a
+            .map((x) => (Array.isArray(x) ? x : [x, x]))
+            .map(
+              ([k, t]) =>
+                `<option value="${k}"${k == v ? " selected" : ""}>${t}</option>`,
+            )
+            .join(""),
+        B = (a, t, id = "", c = "") =>
+          `<button class="${c}" data-a="${a}" data-id="${id}">${t}</button>`,
+        get = (id) => I.find((i) => i.id == id);
+      const tx = (m, f) =>
+        new Promise((ok, no) => {
+          const t = db.transaction("kv", m),
+            q = f(t.objectStore("kv"));
+          t.oncomplete = () => ok(q && q.result);
+          t.onerror = t.onabort = () => {
+            alert("השמירה נכשלה. ייתכן שאין מספיק מקום במכשיר.");
+            no(t.error);
+          };
+        });
+      const save = () => tx("readwrite", (s) => s.put(S, "meta")),
+        put = (i) => tx("readwrite", (s) => s.put(i, "i" + i.id));
+      function score(a) {
+        const loud = new Set(
+          a.map((i) => i.color).filter((c) => !NEU.includes(c)),
+        ).size;
+        return Math.max(
+          0,
+          Math.min(
+            100,
+            (loud < 2 ? 90 : 90 - 20 * (loud - 1)) +
+              (a.some((i) => i.style == "באגי" || i.style == "סטריט") ? 8 : 0),
+          ),
+        );
+      }
+      function gen() {
+        const t = W?.t,
+          recent = S.log
+            .filter((l) => Date.now() - new Date(l.d) < 3 * 864e5)
+            .flatMap((l) => l.ids),
+          locked = [...lock].map(get).filter((i) => i && !i.laundry);
+        const slots = [
+          "top",
+          "bottom",
+          "shoes",
+          ...(t < 19 ? ["outer"] : []),
+          "acc",
+        ];
+        let best = [],
+          bs = -1e9;
+        for (let n = 0; n < 300; n++) {
+          const a = slots
+            .map((c) => {
+              const l = locked.find((i) => i.cat == c);
+              if (l) return l;
+              const p = I.filter((i) => i.cat == c && !i.laundry);
+              return p[(Math.random() * p.length) | 0];
+            })
+            .filter(Boolean);
+          locked.forEach((l) => a.includes(l) || a.push(l));
+          let v =
+            score(a) +
+            a.reduce((s, i) => s + affinity(i), 0) +
+            Math.random() * 12;
+          for (const i of a) {
+            if (t >= 24 && i.season == "חורף") v -= 40;
+            if (t < 19 && i.season == "קיץ") v -= 25;
+            if (recent.includes(i.id)) v -= 15;
+            if (cur.includes(i.id)) v -= 8;
+            if (i.fav) v += 4;
+            if (
+              i.style ==
+              (occ == "ספורט"
+                ? "ספורט"
+                : occ == "אירוע מיוחד"
+                  ? "אלגנט"
+                  : S.pref)
+            )
+              v += 14;
+            if (i.cat == "bottom" && i.style == "באגי" && occ != "אירוע מיוחד")
+              v += 10;
+          }
+          if (v > bs) {
+            bs = v;
+            best = a;
+          }
+        }
+        cur = best.map((i) => i.id);
+      }
+      function why(a) {
+        const l = [
+          ...new Set(a.map((i) => i.color).filter((c) => !NEU.includes(c))),
+        ];
+        let r = W
+          ? `${Math.round(W.t)}° באשקלון${W.t < 19 ? ", לכן עדיף להוסיף שכבה אם יש" : ""}. `
+          : "אין נתוני מזג אוויר, ההתאמה לפי צבע וסגנון. ";
+        r += !l.length
+          ? "צבעים ניטרליים שמתחברים בקלות."
+          : l.length < 2
+            ? `נקודת צבע אחת (${l[0]}) על בסיס ניטרלי.`
+            : "כמה צבעים חזקים יחד, שילוב נועז.";
+        if (a.some((i) => i.style == "באגי"))
+          r += " הגזרה הרחבה שומרת על קו סטריט.";
+        return r;
+      }
+      function frag() {
+        const a = cur.map(get).filter(Boolean),
+          t = W?.t,
+          sp = occ == "אירוע מיוחד";
+        let p = S.frags.filter((f) => sp || !f.special);
+        if (sp && p.some((f) => f.special)) p = p.filter((f) => f.special);
+        else {
+          const w =
+              occ == "ספורט" || a.some((i) => i.style == "ספורט") || t >= 24
+                ? "fresh"
+                : t < 19
+                  ? "warm"
+                  : 0,
+            q = p.filter((f) => f.type == w || f.type == "all");
+          if (w && q.length) p = q;
+        }
+        return p[Math.floor(Date.now() / 864e5) % p.length];
+      }
+      const card = (i, a = "edit") =>
+        `<div class="it ${i.laundry ? "off" : ""} ${a == "lock" && lock.has(i.id) ? "lock" : ""}" data-a="${a}" data-id="${i.id}" role="button" tabindex="0"><img src="${i.img}" alt=""><div>${i.fav ? "★ " : ""}${esc(i.name || CAT[i.cat])}<div class="mu" style="padding:0">${a == "lock" ? (lock.has(i.id) ? "נעול" : "לחיצה לנעילה") : i.laundry ? "בכביסה" : esc(i.color)}</div></div></div>`;
+      function look() {
+        const a = cur.map(get).filter(Boolean);
+        if (
+          !I.some((i) => i.cat == "top" && !i.laundry) ||
+          !I.some((i) => i.cat == "bottom" && !i.laundry)
+        )
+          return `<div class="card"><p>כדי להרכיב לוק צריך לפחות חולצה ומכנסיים נקיים.</p><div class="row">${B("add", "הוספת פריט", "", "p")}</div></div>`;
+        return `<div class="grid">${a.map((i) => card(i, "lock")).join("")}</div><div class="card"><b>התאמה ${score(a)}/100</b><p>${why(a)}</p><div class="row">${B("shuffle", "ערבוב מחדש", "", "p")}${B("wear", "לבשתי היום")}${B("keep", "שמירת לוק")}</div></div>`;
+      }
+      const occSel = () =>
+        `<label>לאן הולכים<select id="occ">${opts(OCC, occ)}</select></label>`;
+      const views = {
+        home() {
+          const h = new Date().getHours(),
+            f = frag(),
+            nx = S.occ
+              .filter((o) => o.d >= day())
+              .sort((a, b) => a.d.localeCompare(b.d))
+              .slice(0, 3);
+          return `<h1>${h < 5 ? "לילה טוב" : h < 12 ? "בוקר טוב" : h < 18 ? "צהריים טובים" : "ערב טוב"}, אמרי</h1><div class="hero"><small>ASHKELON / TODAY</small><br>${W ? `<b style="font-size:34px">${Math.round(W.t)}°</b> אשקלון<p>${W.rain ? "יורד גשם. " : ""}עודכן ${esc(W.at)}</p>` : "<p>מזג האוויר לא זמין כרגע. בדקו חיבור לאינטרנט.</p>"}</div><h2>הלוק להיום</h2>${occSel()}${look()}${f ? `<div class="card"><p>הבושם המומלץ</p><b>${esc(f.name)}</b></div>` : ""}<h2>אירועים קרובים</h2><div class="card">${nx.map((o) => `<p>${esc(o.n)}, ${o.d.split("-").reverse().join(".")}</p>`).join("") || "<p>אין אירועים קרובים.</p>"}<div class="row">${B("occ", "הוספת אירוע")}</div></div><h2>הארון במספרים</h2><div class="card">${I.length} פריטים, ${I.filter((i) => i.laundry).length} בכביסה, ${S.outfits.length} לוקים שמורים</div>`;
+        },
+        closet() {
+          return `<h1>הארון שלי</h1><div class="row">${B("add", "הוספת פריט", "", "p")}${I.some((i) => i.laundry) ? B("clean", "הכביסה נקייה") : ""}</div><div class="row"><input id="q" placeholder="חיפוש לפי שם או מותג" value="${esc(flt.q)}"><select id="c">${opts([["", "הכל"], ...Object.entries(CAT), ["fav", "מועדפים"], ["laundry", "בכביסה"]], flt.c)}</select><select id="s">${opts(
+            [
+              ["new", "חדשים"],
+              ["most", "הכי לבושים"],
+              ["least", "הכי פחות"],
+              ["price", "מחיר"],
+            ],
+            flt.s,
+          )}</select></div><div class="grid" id="g">${grid()}</div>${I.length ? "" : '<div class="card"><p>הארון ריק. צלמו פריט על רקע חלק ונקי.</p></div>'}`;
+        },
+        create() {
+          return `<h1>הסטייליסט</h1><p>ההתאמה מתבצעת במכשיר ולומדת מהלבישות שלך.</p><div class="row">${B("studio", "פתיחת עורך הלוקים", "", "p")}</div><p>לחצו על פריט כדי לנעול אותו, ואז ערבבו את השאר.</p>${occSel()}${look()}`;
+        },
+        outfits() {
+          return `<h1>לוקים</h1><div class="row">${B("studio", "＋ עיצוב לוק", "", "p")}${B("tab", "מזוודה", "trip")}${B("tab", "משאלות", "wish")}</div>${
+            S.outfits
+              .map(
+                (o, n) =>
+                  `<div class="card"><b>${esc(o.n)}</b><div style="display:flex;gap:6px;overflow:auto;margin-top:8px">${o.ids
+                    .map(get)
+                    .filter(Boolean)
+                    .map(
+                      (i) =>
+                        `<img src="${i.img}" style="height:96px;border-radius:12px" alt="">`,
+                    )
+                    .join(
+                      "",
+                    )}</div><div class="row">${B("load", "פתיחה", n)}${B("del", "מחיקה", n)}</div></div>`,
+              )
+              .join("") ||
+            '<div class="card"><p>עדיין אין לוקים. שמרו אחד ממסך היצירה.</p></div>'
+          }<h2>היסטוריה</h2>${calendar()}${
+            S.log
+              .slice(-30)
+              .reverse()
+              .map(
+                (l) =>
+                  `<div class="card">${l.d.split("-").reverse().join(".")}: ${l.ids
+                    .map(get)
+                    .filter(Boolean)
+                    .map((i) => esc(i.name || CAT[i.cat]))
+                    .join(", ")}</div>`,
+              )
+              .join("") || "<p>מה שתלבשו יופיע כאן.</p>"
+          }`;
+        },
+        profile() {
+          return `<h1>פרופיל</h1><div class="row">${B("tab", "רשימת משאלות", "wish")}${B("tab", "מזוודה", "trip")}</div><div class="card">שווי הארון: ₪${I.reduce((s, i) => s + (+i.price || 0), 0).toLocaleString()}<label>סגנון מועדף<select id="pref">${opts(STY, S.pref)}</select></label><div class="row">${B("theme", S.theme == "dark" ? "מצב בהיר" : "מצב כהה")}${B("backup", "גיבוי נתונים")}${B("restore", "שחזור")}</div></div><h2>הבשמים שלי</h2>${S.frags.map((f, n) => `<div class="card" data-a="frag" data-id="${n}" role="button" tabindex="0"><b>${esc(f.name)}</b><p>${FT[f.type]}${f.special ? ", לאירועים מיוחדים" : ""}</p></div>`).join("")}<div class="row">${B("frag", "הוספת בושם", -1, "p")}</div>`;
+        },
+      };
+      function grid() {
+        return I.filter(
+          (i) =>
+            (!flt.c ||
+              i.cat == flt.c ||
+              (flt.c == "fav" && i.fav) ||
+              (flt.c == "laundry" && i.laundry)) &&
+            ((i.name || "") + (i.brand || ""))
+              .toLowerCase()
+              .includes(flt.q.toLowerCase()),
+        )
+          .sort((a, b) =>
+            flt.s == "most"
+              ? b.wears - a.wears
+              : flt.s == "least"
+                ? a.wears - b.wears
+                : flt.s == "price"
+                  ? (+b.price || 0) - (+a.price || 0)
+                  : b.id - a.id,
+          )
+          .map((i) => card(i))
+          .join("");
+      }
+      function render() {
+        document.documentElement.dataset.t = S.theme;
+        if (!cur.length || cur.some((id) => !get(id) || get(id).laundry)) gen();
+        $("main").innerHTML =
+          tab == "home" && !I.length && !S.seen
+            ? `<section class="hero"><small>01 / THE CLOSET</small><svg viewBox="0 0 320 205" fill="none" stroke="#eee" stroke-width="2"><defs><linearGradient id="silver" x2="1" y2=".7"><stop stop-color="white"/><stop offset=".44" stop-color="#878c96"/><stop offset=".6" stop-color="#f9fafc"/><stop offset="1" stop-color="#646972"/></linearGradient></defs><g transform="translate(150 10) rotate(12 66 90)" fill="#24262c"><path d="M12 0H118L130 175H75L63 64 54 175H0Z"/><path d="M12 12H118M63 12V46M16 21L42 39M116 21L93 39" opacity=".5"/></g><g transform="translate(24 24) rotate(-10 85 75)" fill="url(#silver)"><path d="M57 6Q85 30 113 6L150 18 175 72 137 87 131 72 136 159H34L39 72 33 87 -5 72 20 18Z"/><path d="M57 6Q85 49 113 6M34 151H136" stroke="#555"/></g></svg><h1>מה לובשים היום?</h1><p>הוסיפו כמה פריטים, ו־DR1P ירכיב מהם לוקים לפי מזג האוויר.</p><div class="row">${B("add", "צילום הפריט הראשון", "", "p")}${B("skip", "להציץ קודם")}</div></section>`
+            : views[tab]();
+        $("nav").innerHTML = [
+          ["home", "בית"],
+          ["closet", "הארון שלי"],
+          ["create", "יצירה"],
+          ["outfits", "לוקים"],
+          ["profile", "פרופיל"],
+        ]
+          .map(([k, t]) => B("tab", t, k, k == tab ? "on" : ""))
+          .join("");
+        decorate();
+      }
+      function sheet(html, onSave, onDel) {
+        const d = $("dialog");
+        d.innerHTML = `<form method="dialog">${html}<div class="row"><button class="p" value="ok">שמירה</button><button value="x" formnovalidate>ביטול</button>${onDel ? '<button value="del" formnovalidate>מחיקה</button>' : ""}</div></form>`;
+        d.returnValue = "";
+        d.onclose = async () => {
+          const v = d.returnValue;
+          if (v == "ok")
+            await onSave(Object.fromEntries(new FormData(d.firstChild)));
+          else if (v == "del" && confirm("למחוק לצמיתות?")) await onDel();
+          else return;
+          render();
+        };
+        d.showModal();
+      }
+      const inp = (l, n, v, x = "") =>
+          `<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`,
+        sel = (l, n, v, a) =>
+          `<label>${l}<select name="${n}">${opts(a, v)}</select></label>`;
+      function edit(i, isNew) {
+        sheet(
+          `<img id="preview" src="${i.img}" style="width:100%;max-height:220px;object-fit:contain" alt=""><button type="button" id="cut">הסרת רקע אחיד</button>${inp("שם", "name", i.name)}${sel("קטגוריה", "cat", i.cat, Object.entries(CAT))}${sel("צבע", "color", i.color, COL)}${sel("סגנון", "style", i.style, STY)}${sel("עונה", "season", i.season, SEA)}${inp("מותג", "brand", i.brand)}${inp("מידה", "size", i.size)}${inp("מחיר בש״ח", "price", i.price, 'type="number" step="0.01" min="0" inputmode="decimal"')}${sel(
+            "מצב",
+            "laundry",
+            i.laundry ? 1 : "",
+            [
+              ["", "נקי"],
+              [1, "בכביסה"],
+            ],
+          )}${sel("מועדף", "fav", i.fav ? 1 : "", [
+            ["", "לא"],
+            [1, "כן"],
+          ])}<p>נלבש ${i.wears} פעמים${i.price && i.wears ? `, עלות ללבישה ₪${(i.price / i.wears).toFixed(1)}` : ""}</p>`,
+          async (v) => {
+            Object.assign(
+              i,
+              v,
+              { img: $("#preview").src },
+              { laundry: !!v.laundry, fav: !!v.fav },
+            );
+            await put(i);
+            if (isNew) I.push(i);
+            lock.delete(i.id);
+            gen();
+          },
+          isNew
+            ? 0
+            : async () => {
+                await tx("readwrite", (s) => s.delete("i" + i.id));
+                I = I.filter((x) => x != i);
+                lock.delete(i.id);
+                gen();
+              },
+        );
+        cutSetup(i);
+      }
+      $("#pic").onchange = async (e) => {
+        const f = e.target.files[0];
+        e.target.value = "";
+        if (!f) return;
+        const im = new Image(),
+          u = URL.createObjectURL(f);
+        im.src = u;
+        try {
+          await im.decode();
+        } catch {
+          return alert("לא הצלחנו לקרוא את התמונה. נסו תמונה אחרת.");
+        }
+        const k = Math.min(1, 800 / Math.max(im.width, im.height)),
+          c = document.createElement("canvas"),
+          x = c.getContext("2d");
+        c.width = im.width * k;
+        c.height = im.height * k;
+        x.fillStyle = "#fff";
+        x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        const p = x.getImageData(
+            (c.width * 0.3) | 0,
+            (c.height * 0.3) | 0,
+            c.width * 0.4 || 1,
+            c.height * 0.4 || 1,
+          ).data,
+          n = {};
+        for (let j = 0; j < p.length; j += 64) {
+          const q = cname(p[j], p[j + 1], p[j + 2]);
+          n[q] = (n[q] || 0) + 1;
+        }
+        edit(
+          {
+            id: Date.now(),
+            img: c.toDataURL("image/jpeg", 0.82),
+            color: Object.keys(n).sort((a, b) => n[b] - n[a])[0],
+            cat: "top",
+            style: S.pref,
+            season: SEA[0],
+            wears: 0,
+          },
+          true,
+        );
+      };
+      function cname(r, g, b) {
+        const M = Math.max(r, g, b),
+          m = Math.min(r, g, b),
+          d = M - m,
+          l = (M + m) / 510;
+        if (l < 0.18) return "שחור";
+        const s = d / 255 / (1 - Math.abs(2 * l - 1) || 1);
+        if (l > 0.8 && d < 35) return "לבן";
+        if (s < 0.16) return "אפור";
+        const h =
+          (60 *
+            (M == r
+              ? (g - b) / d
+              : M == g
+                ? 2 + (b - r) / d
+                : 4 + (r - g) / d) +
+            360) %
+          360;
+        return h < 15 || h >= 345
+          ? "אדום"
+          : h < 45
+            ? l < 0.4
+              ? "חום"
+              : s < 0.55
+                ? "בז׳"
+                : "כתום"
+            : h < 70
+              ? s < 0.55
+                ? "בז׳"
+                : "צהוב"
+              : h < 170
+                ? "ירוק"
+                : h < 255
+                  ? l < 0.3
+                    ? "כחול כהה"
+                    : "כחול"
+                  : h < 300
+                    ? "סגול"
+                    : "ורוד";
+      }
+      const act = {
+        tab: (k) => {
+          tab = k;
+          scrollTo(0, 0);
+        },
+        add: () => $("#pic").click(),
+        skip: () => {
+          S.seen = 1;
+          save();
+        },
+        edit: (id) => edit(get(id)),
+        lock: (id) => {
+          id = +id;
+          lock.has(id)
+            ? lock.delete(id)
+            : (cur
+                .map(get)
+                .forEach((i) => i && i.cat == get(id).cat && lock.delete(i.id)),
+              lock.add(id));
+        },
+        shuffle: gen,
+        wear: async () => {
+          const d = day(),
+            ids = [...cur];
+          if (S.log.some((l) => l.d == d && String(l.ids) == String(ids)))
+            return alert("כבר נרשם להיום.");
+          S.log.push({ d, ids });
+          for (const i of ids.map(get).filter(Boolean)) {
+            i.wears++;
+            await put(i);
+          }
+          await save();
+          alert("נרשם בהיסטוריה.");
+        },
+        keep: () =>
+          sheet(inp("שם הלוק", "n", "", "required"), (v) => {
+            S.outfits.push({ n: v.n, ids: [...cur] });
+            return save();
+          }),
+        load: (n) => {
+          openBoard(S.outfits[n]);
+        },
+        del: (n) => {
+          if (confirm("למחוק את הלוק?")) {
+            S.outfits.splice(n, 1);
+            save();
+          }
+        },
+        clean: async () => {
+          for (const i of I.filter((i) => i.laundry)) {
+            i.laundry = false;
+            await put(i);
+          }
+          gen();
+        },
+        occ: () =>
+          sheet(
+            inp("שם האירוע", "n", "", "required") +
+              inp("תאריך", "d", day(), 'type="date" required'),
+            (v) => {
+              S.occ.push(v);
+              return save();
+            },
+          ),
+        frag: (n) => {
+          const f = S.frags[n] || F("", "all");
+          sheet(
+            inp("שם", "name", f.name, "required") +
+              sel("אופי", "type", f.type, Object.entries(FT)) +
+              sel("שמור לאירועים מיוחדים", "special", f.special ? 1 : "", [
+                ["", "לא"],
+                [1, "כן"],
+              ]),
+            (v) => {
+              v.special = v.special ? 1 : 0;
+              S.frags[n < 0 ? S.frags.length : n] = v;
+              return save();
+            },
+            n < 0
+              ? 0
+              : () => {
+                  S.frags.splice(n, 1);
+                  return save();
+                },
+          );
+        },
+        theme: () => {
+          S.theme = S.theme == "dark" ? "light" : "dark";
+          save();
+        },
+        restore: () => $("#res").click(),
+        backup: () => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(
+            new Blob([JSON.stringify({ app: "dr1p", S, I })], {
+              type: "application/json",
+            }),
+          );
+          a.download = `dr1p-${day()}.json`;
+          a.click();
+        },
+      };
+      document.onclick = async (e) => {
+        const el = e.target.closest("[data-a]");
+        if (!el) return;
+        const a = el.dataset.a;
+        await act[a](el.dataset.id);
+        if (
+          !["add", "edit", "keep", "occ", "frag", "restore", "backup"].includes(
+            a,
+          )
+        )
+          render();
+      };
+      document.onchange = (e) => {
+        const { id, value } = e.target;
+        if (id == "occ") {
+          occ = value;
+          gen();
+          render();
+        }
+        if (id == "pref") {
+          S.pref = value;
+          save();
+          gen();
+        }
+        if (id == "c" || id == "s") {
+          flt[id] = value;
+          $("#g").innerHTML = grid();
+        }
+      };
+      document.oninput = (e) => {
+        if (e.target.id == "q") {
+          flt.q = e.target.value;
+          $("#g").innerHTML = grid();
+        }
+      };
+      $("#res").onchange = async (e) => {
+        try {
+          const d = JSON.parse(await e.target.files[0].text());
+          if (
+            !validBackup(d) ||
+            d.app != "dr1p" ||
+            !Array.isArray(d.I) ||
+            !d.S ||
+            d.I.some(
+              (i) =>
+                !/^data:image\/[a-z]+;base64,[\w+/=]+$/.test(i.img) ||
+                !Number.isFinite(i.id),
+            )
+          )
+            throw 0;
+          if (!confirm("להחליף את כל הנתונים בגיבוי?")) return;
+          await tx("readwrite", (s) => {
+            s.clear();
+            s.put(d.S, "meta");
+            d.I.forEach((i) => s.put(i, "i" + i.id));
+          });
+          location.reload();
+        } catch {
+          alert("קובץ הגיבוי לא תקין.");
+        }
+      };
+      async function weather() {
+        try {
+          const j = await (
+            await fetch(
+              "https://api.open-meteo.com/v1/forecast?latitude=31.6688&longitude=34.5743&current=temperature_2m,precipitation&timezone=Asia%2FJerusalem",
+            )
+          ).json();
+          W = {
+            t: j.current.temperature_2m,
+            rain: j.current.precipitation > 0,
+            at: j.current.time.slice(11),
+          };
+          if (!$("dialog").open && tab == "home") {
+            gen();
+            render();
+          }
+        } catch {}
+      }
+      function validBackup(d) {
+        const s = d?.S;
+        return (
+          s &&
+          ["log", "frags", "outfits", "occ"].every((k) =>
+            Array.isArray(s[k]),
+          ) &&
+          s.log
+            .concat(s.outfits)
+            .every(
+              (o) => Array.isArray(o.ids) && o.ids.every(Number.isFinite),
+            ) &&
+          s.log.concat(s.occ).every((o) => /^\d{4}-\d\d-\d\d$/.test(o.d)) &&
+          s.frags.every((f) => f && typeof f.name == "string") &&
+          (!s.wish ||
+            (Array.isArray(s.wish) &&
+              s.wish.every((w) => w && typeof w.n == "string"))) &&
+          (!s.trip ||
+            (Array.isArray(s.trip.list) &&
+              s.trip.list.every((e) => e && typeof e.name == "string"))) &&
+          d.I.every(
+            (i) => Object.keys(CAT).includes(i.cat) && COL.includes(i.color),
+          )
+        );
+      }
+      // Estimate style and color frequencies from recent wear history, with smoothing.
+      function affinity(i) {
+        const past = S.log
+          .slice(-30)
+          .flatMap((l) => l.ids.map(get))
+          .filter((x) => x?.cat === i.cat);
+        return (
+          past.reduce(
+            (n, x) => n + 6 * (x.style === i.style) + 4 * (x.color === i.color),
+            0,
+          ) /
+          (past.length + 4)
+        );
+      }
+      function cutSetup(i) {
+        const btn = $("#cut"),
+          pic = $("#preview");
+        btn.onclick = async () => {
+          if (pic.src !== i.img) {
+            pic.src = i.img;
+            btn.textContent = "הסרת רקע אחיד";
+            return;
+          }
+          await pic.decode();
+          const c = document.createElement("canvas"),
+            w = (c.width = pic.naturalWidth),
+            h = (c.height = pic.naturalHeight),
+            x = c.getContext("2d");
+          x.drawImage(pic, 0, 0);
+          const im = x.getImageData(0, 0, w, h),
+            d = im.data,
+            seen = new Uint8Array(w * h),
+            stack = [];
+          for (const corner of [0, w - 1, w * (h - 1), w * h - 1]) {
+            const [r, g, b] = d.slice(corner * 4, corner * 4 + 3);
+            stack.push(corner);
+            while (stack.length) {
+              const j = stack.pop(),
+                k = j * 4;
+              if (
+                seen[j] ||
+                Math.hypot(r - d[k], g - d[k + 1], b - d[k + 2]) > 52
+              )
+                continue;
+              seen[j] = 1;
+              d[k + 3] = 0;
+              if (j % w) stack.push(j - 1);
+              if (j % w < w - 1) stack.push(j + 1);
+              if (j >= w) stack.push(j - w);
+              if (j < w * (h - 1)) stack.push(j + w);
+            }
+          }
+          if (seen.reduce((a, b) => a + b, 0) > 0.96 * w * h)
+            return alert("אין מספיק ניגודיות. נסה רקע בצבע שונה מהבגד.");
+          x.putImageData(im, 0, 0);
+          pic.src = c.toDataURL();
+          btn.textContent = "ביטול הסרת רקע";
+        };
+      }
+      function decorate() {
+        const paths = [
+          "M3 10L12 3 21 10V21H15V14H9V21H3Z",
+          "M9 6a3 3 0 1 1 3 3v2L2 18v2h20v-2L12 11",
+          "M12 2L15 9 22 12 15 15 12 22 9 15 2 12 9 9Z",
+          "M5 3H19V21L12 16 5 21Z",
+          "M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 7 0 0 1 16 0",
+        ];
+        document
+          .querySelectorAll("nav button")
+          .forEach((b, j) =>
+            b.insertAdjacentHTML(
+              "afterbegin",
+              `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${paths[j]}"/></svg>`,
+            ),
+          );
+        if (tab === "board") setupCanvas();
+      }
+      let board = [],
+        selId,
+        editing = -1,
+        images = new Map();
+      function openBoard(o) {
+        editing = o ? S.outfits.indexOf(o) : -1;
+        board = (o ? o.ids : cur).filter(get).map((id, j) => {
+          const p = o?.layout?.find?.((k) => k.id === id);
+          return p && [p.x, p.y, p.size, p.angle].every(Number.isFinite)
+            ? { ...p }
+            : {
+                id,
+                x: 280 + 510 * (j % 2),
+                y: 240 + 420 * Math.floor(j / 2),
+                size: 395,
+                angle: 0,
+              };
+        });
+        if (o && board.length !== o.ids.length)
+          alert("חלק מהפריטים נמחקו מהארון.");
+        selId = board[0]?.id;
+        tab = "board";
+        scrollTo(0, 0);
+      }
+      const selected = () => board.find((p) => p.id === selId);
+      const tiles = (a) =>
+        a
+          .map(
+            (i) =>
+              `<button class="tile ${i.id === selId ? "chosen" : ""}" data-a="pick" data-id="${i.id}" aria-label="${esc(i.name || CAT[i.cat])}"><img alt="" src="${i.img}"></button>`,
+          )
+          .join("");
+      views.board =
+        () => `<h1>סטודיו</h1><p>בחר פריט וגרור אותו למיקום הרצוי. לחיצה על פריט בארון מוסיפה אותו לקולאז׳.</p>
+<div class="strip">${tiles(I)}</div>${I.length ? "" : B("add", "הוספת פריט")}
+<canvas width="1080" height="1350"></canvas>
+<div class="row">${[
+          ["minus", "−"],
+          ["plus", "＋"],
+          ["rotate", "סיבוב"],
+          ["front", "קדימה"],
+          ["remove", "הסרה"],
+        ]
+          .map(([a, t]) => B(a, t))
+          .join("")}</div>
+<p>${board.length ? "התאמת צבע וסגנון " + score(board.map((p) => get(p.id))) + "/100" : ""} ${board.some((p) => get(p.id).laundry) ? "· כולל פריטים בכביסה" : ""}</p>
+<div class="row">${B("saveBoard", editing < 0 ? "שמירת לוק" : "עדכון לוק", "", "p")}${B("png", "ייצוא PNG")}${B("use", "בחירת הלוק להיום")}</div>`;
+      function paint(c, exporting = false) {
+        const x = c.getContext("2d");
+        x.fillStyle = "#ebebeb";
+        x.fillRect(0, 0, 1080, 1350);
+        for (const p of board) {
+          const im = images.get(p.id);
+          if (!im?.naturalWidth) continue;
+          const k = p.size / Math.max(im.width, im.height);
+          x.save();
+          x.translate(p.x, p.y);
+          x.rotate(p.angle);
+          x.scale(k, k);
+          x.drawImage(im, -im.width / 2, -im.height / 2);
+          if (!exporting && p.id === selId) {
+            x.strokeStyle = "#6386bf";
+            x.lineWidth = 4 / k;
+            x.strokeRect(-im.width / 2, -im.height / 2, im.width, im.height);
+          }
+          x.restore();
+        }
+        x.font = "900 34px sans-serif";
+        x.direction = "ltr";
+        x.fillStyle = "#121212";
+        x.fillText("DR1P", 35, 1320);
+      }
+      function setupCanvas() {
+        const c = $("canvas");
+        for (const { id } of board) {
+          if (images.get(id)?.src === get(id).img) continue;
+          const im = new Image();
+          images.set(id, im);
+          im.onload = () => paint(c);
+          im.src = get(id).img;
+        }
+        paint(c);
+        const pos = (e) => {
+          const r = c.getBoundingClientRect();
+          return [
+            ((e.clientX - r.left) * 1080) / r.width,
+            ((e.clientY - r.top) * 1350) / r.height,
+          ];
+        };
+        let drag;
+        c.onpointerdown = (e) => {
+          const [x, y] = pos(e),
+            p = [...board].reverse().find((p) => {
+              const im = images.get(p.id),
+                k = p.size / Math.max(im.width, im.height),
+                dx = x - p.x,
+                dy = y - p.y,
+                a = Math.cos(p.angle),
+                b = Math.sin(p.angle);
+              return (
+                Math.abs(dx * a + dy * b) <= (im.width * k) / 2 &&
+                Math.abs(dy * a - dx * b) <= (im.height * k) / 2
+              );
+            });
+          if (!p) return;
+          selId = p.id;
+          drag = [x - p.x, y - p.y];
+          c.setPointerCapture(e.pointerId);
+          paint(c);
+          document
+            .querySelectorAll(".tile")
+            .forEach((el) =>
+              el.classList.toggle("chosen", +el.dataset.id === selId),
+            );
+        };
+        c.onpointermove = (e) => {
+          if (!drag) return;
+          const [x, y] = pos(e),
+            p = selected();
+          p.x = Math.max(40, Math.min(1040, x - drag[0]));
+          p.y = Math.max(40, Math.min(1310, y - drag[1]));
+          paint(c);
+        };
+        c.onlostpointercapture =
+          c.onpointercancel =
+          c.onpointerup =
+            () => (drag = null);
+      }
+      Object.assign(act, {
+        studio: () => openBoard(),
+        pick: (id) => {
+          selId = +id;
+          if (!selected())
+            board.push({ id: selId, x: 540, y: 660, angle: 0, size: 430 });
+        },
+        plus: () => {
+          if (selected())
+            selected().size = Math.min(1150, selected().size + 50);
+        },
+        minus: () => {
+          if (selected()) selected().size = Math.max(80, selected().size - 50);
+        },
+        rotate: () => {
+          if (selected()) selected().angle += Math.PI / 12;
+        },
+        front: () => {
+          const p = selected();
+          if (p) board = [...board.filter((q) => q !== p), p];
+        },
+        remove: () => {
+          board = board.filter((p) => p.id !== selId);
+          selId = board[0]?.id;
+        },
+        saveBoard: () => {
+          if (!board.length) return alert("בחר פריט קודם");
+          sheet(
+            inp("שם הלוק", "n", S.outfits[editing]?.n, "required"),
+            async (v) => {
+              const o = {
+                n: v.n,
+                ids: board.map((p) => p.id),
+                layout: board.map((p) => ({ ...p })),
+              };
+              if (editing < 0) S.outfits.push(o);
+              else S.outfits[editing] = o;
+              await save();
+              tab = "outfits";
+              scrollTo(0, 0);
+            },
+          );
+        },
+        png: async () => {
+          if (!board.length) return alert("בחר פריט קודם");
+          await Promise.all(board.map((p) => images.get(p.id).decode()));
+          const c = $("canvas").cloneNode();
+          paint(c, true);
+          const a = document.createElement("a");
+          a.download = "DR1P.png";
+          a.href = c.toDataURL();
+          a.click();
+        },
+        use: () => {
+          if (
+            board.some((p) => get(p.id).laundry) ||
+            !["top", "bottom"].every((cat) =>
+              board.some((p) => get(p.id).cat === cat),
+            )
+          )
+            return alert("צריך חולצה ומכנסיים וכל הפריטים צריכים להיות נקיים.");
+          cur = board.map((p) => p.id);
+          lock.clear();
+          tab = "create";
+          scrollTo(0, 0);
+        },
+      });
+      const back = () => B("tab", "חזרה ללוקים", "outfits");
+      views.wish = () =>
+        `<h1>רשימת משאלות</h1><p>סה״כ ₪${S.wish.reduce((s, w) => s + Number(w.price || 0), 0).toLocaleString()}</p><div class="row">${B("want", "＋ משאלה", -1, "p")}${back()}</div>` +
+        S.wish
+          .map(
+            (w, j) =>
+              `<div class="card"><b>${esc(w.n)}</b> · ₪${esc(w.price || 0)} <div class="row">${B("want", "עריכה", j)}${/^https?:\/\//i.test(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">לפריט ↗</a>` : ""}</div></div>`,
+          )
+          .join("");
+      act.want = (j) => {
+        const w = S.wish[j] || {};
+        sheet(
+          inp("שם הפריט", "n", w.n, "required") +
+            inp(
+              "מחיר בש״ח",
+              "price",
+              w.price,
+              'type="number" min="0" step=".01"',
+            ) +
+            inp("קישור", "url", w.url, 'type="url" pattern="https?://.+"'),
+          (v) => {
+            S.wish[j < 0 ? S.wish.length : j] = v;
+            return save();
+          },
+          j < 0
+            ? null
+            : () => {
+                S.wish.splice(j, 1);
+                return save();
+              },
+        );
+      };
+      views.trip = () => {
+        const t = S.trip;
+        return `<h1>המזוודה שלי</h1><div class="row">${B("plan", t ? "תכנון מחדש" : "＋ חופשה חדשה", "", "p")}${back()}</div>${t ? `<div class="card"><b>${esc(t.n)} · ${esc(t.days)} ימים</b><p>נארזו ${t.list.filter((i) => i.done).length} מתוך ${t.list.length}</p>${t.list.map((i, j) => `<label><input type="checkbox" data-pack="${j}" ${i.done ? "checked" : ""}>${esc(i.name)}</label>`).join("")}</div>` : "<p>בחר יעד, משך נסיעה ומזג אוויר צפוי כדי להכין רשימה מהבגדים הנקיים שלך.</p>"}`;
+      };
+      act.plan = () =>
+        sheet(
+          inp("יעד", "n", S.trip?.n, "required") +
+            inp(
+              "מספר ימים",
+              "days",
+              S.trip?.days || 3,
+              'type="number" required min="1" max="90"',
+            ) +
+            sel("מזג אוויר צפוי", "season", S.trip?.season, SEA),
+          (v) => {
+            const list = [],
+              days = +v.days;
+            for (const [cat, count] of Object.entries({
+              top: days,
+              bottom: Math.ceil(days / 2),
+              shoes: 1,
+              outer: v.season === "קיץ" ? 0 : 1,
+            })) {
+              const a = I.filter(
+                (i) =>
+                  i.cat === cat &&
+                  !i.laundry &&
+                  (v.season === SEA[0] ||
+                    i.season === SEA[0] ||
+                    i.season === v.season),
+              )
+                .sort((a, b) => Number(!!b.fav) - Number(!!a.fav))
+                .slice(0, count);
+              a.forEach((i) =>
+                list.push({ name: (i.name || CAT[cat]) + " · " + i.color }),
+              );
+              if (a.length < count)
+                list.push({
+                  name: CAT[cat] + " × " + (count - a.length) + " להשלמה",
+                });
+            }
+            for (const name of [
+              "גרביים × " + days,
+              "תחתונים × " + days,
+              "פיג׳מה",
+              "כלי רחצה",
+              "מטען",
+            ])
+              list.push({ name });
+            S.trip = { ...v, list };
+            return save();
+          },
+        );
+      document.addEventListener("change", (e) => {
+        const n = e.target.dataset.pack;
+        if (n != null) {
+          S.trip.list[n].done = e.target.checked;
+          save();
+          render();
+        }
+      });
+      let month = new Date();
+      month.setDate(1);
+      function calendar() {
+        let html =
+          "אבגדהוש"
+            .split("")
+            .map((x) => "<span>" + x + "</span>")
+            .join("") + "<span></span>".repeat(month.getDay());
+        for (
+          let d = new Date(month);
+          d.getMonth() === month.getMonth();
+          d.setDate(d.getDate() + 1)
+        ) {
+          const date = day(d);
+          html += S.log.some((l) => l.d === date)
+            ? B("history", d.getDate(), date, "p")
+            : '<span style="line-height:44px">' + d.getDate() + "</span>";
+        }
+        return `<div class="card"><div class="row" style="align-items:center">${B("month", "→", -1)}${month.toLocaleDateString("he-IL", { month: "long", year: "numeric" })}${B("month", "←", 1)}</div><div class="cal">${html}</div></div>`;
+      }
+      act.month = (n) => month.setMonth(month.getMonth() + Number(n));
+      act.history = (d) =>
+        alert(
+          S.log
+            .filter((l) => l.d === d)
+            .map(
+              (l) =>
+                l.ids
+                  .map(get)
+                  .filter(Boolean)
+                  .map((i) => i.name || CAT[i.cat])
+                  .join(", ") || "הפריטים נמחקו",
+            )
+            .join("\n"),
+        );
+
+      (async () => {
+        try {
+          db = await new Promise((ok, no) => {
+            const q = indexedDB.open("dr1p", 1);
+            q.onupgradeneeded = () => q.result.createObjectStore("kv");
+            q.onsuccess = () => ok(q.result);
+            q.onerror = no;
+          });
+          Object.assign(S, await tx("readonly", (s) => s.get("meta")));
+          I =
+            (await tx("readonly", (s) =>
+              s.getAll(IDBKeyRange.bound("i", "j")),
+            )) || [];
+        } catch {
+          alert("לא ניתן לגשת לאחסון. צאו ממצב גלישה פרטית ונסו שוב.");
+        }
+        render();
+        weather();
+        navigator.storage?.persist?.();
+        if ("serviceWorker" in navigator)
+          navigator.serviceWorker.register("sw.js");
+      })();
+    </script>
+  </body>
+</html>
