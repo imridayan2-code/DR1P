@@ -330,14 +330,14 @@
       button:disabled {
         opacity: 0.4;
       }
-    </style>
+    [hidden]{display:none!important}</style>
   </head>
   <body>
     <header>
       <div>DR<b>1</b>P<small>Your closet. Your rules.</small></div>
       <button data-a="add">＋ פריט</button>
     </header>
-    <main></main>
+    <input hidden id="bulk" type="file" accept=".json,application/json"><main></main>
     <nav></nav>
     <dialog></dialog>
     <input type="file" id="pic" accept="image/*" hidden /><input
@@ -405,7 +405,7 @@
         tab = "home",
         cur = [],
         lock = new Set(),
-        occ = OCC[0],
+        occ = "יום רגיל",
         flt = { q: "", c: "", s: "new" };
       const esc = (s) =>
           String(s ?? "").replace(
@@ -454,13 +454,40 @@
           ),
         );
       }
-      function gen() {
+      const outerType=i=>i.outerType??({1715000000012:"plain",1715000000013:"zip",1715000000014:"zip",1715000000015:"print"}[i.id]||"unknown");
+const schoolOuter=i=>["zip","emblem"].includes(outerType(i));
+const school=()=>occ==="בית ספר", allowed=i=>i&&!i.laundry&&(!school()||i.cat==="bottom"||i.cat==="outer"&&schoolOuter(i)||i.cat==="top"&&i.school===true);
+function complete(a){return a.length===3&&a.every(allowed)&&["top","bottom","outer"].every(c=>a.some(i=>i.cat===c))}
+async function addSchoolVariant(){
+ const base=get(1715000000010),id=1715000000016
+ if(!base?.school||base.color!=="לבן"||S.schoolVariantAdded||get(id)||I.some(i=>i.cat==="top"&&i.school&&i.color==="שחור"))return
+ const im=new Image();im.src=base.img;await im.decode()
+ const canvas=document.createElement('canvas')
+ canvas.width=im.naturalWidth;canvas.height=im.naturalHeight
+ const x=canvas.getContext('2d');x.drawImage(im,0,0)
+ const frame=x.getImageData(0,0,canvas.width,canvas.height),d=frame.data
+ for(let k=0;k<d.length;k+=4){
+ if(!d[k+3])continue
+ const light=.299*d[k]+.587*d[k+1]+.114*d[k+2]
+ const tone=light<155?Math.min(245,14+(155-light)*1.85):14+(light-155)*.27
+ d[k]=tone;d[k+1]=tone;d[k+2]=tone+2
+ }
+ x.putImageData(frame,0,0)
+ const item={id,name:"חולצת בית ספר שחורה עם סמל",img:canvas.toDataURL("image/png"),cat:"top",school:true,color:"שחור",brand:"",style:base.style,season:base.season,wears:0,laundry:false,fav:false,variant:true}
+ await tx("readwrite",s=>{s.add(item,"i"+id);s.put({...S,schoolVariantAdded:true},"meta")})
+ I.push(item);S.schoolVariantAdded=true
+}
+async function applyVariant(){
+ try{await addSchoolVariant()}catch{alert("לא ניתן להוסיף את החולצה השחורה כרגע. הארון הקיים נשמר.")}
+}
+
+function gen() {
         const t = W?.t,
           recent = S.log
             .filter((l) => Date.now() - new Date(l.d) < 3 * 864e5)
             .flatMap((l) => l.ids),
-          locked = [...lock].map(get).filter((i) => i && !i.laundry);
-        const slots = [
+          locked = [...lock].map(get).filter(allowed);
+        const slots = school()?["top","bottom","outer"]:[
           "top",
           "bottom",
           "shoes",
@@ -474,7 +501,7 @@
             .map((c) => {
               const l = locked.find((i) => i.cat == c);
               if (l) return l;
-              const p = I.filter((i) => i.cat == c && !i.laundry);
+              const p = I.filter((i) => i.cat == c && allowed(i));
               return p[(Math.random() * p.length) | 0];
             })
             .filter(Boolean);
@@ -543,8 +570,11 @@
         return p[Math.floor(Date.now() / 864e5) % p.length];
       }
       const card = (i, a = "edit") =>
-        `<div class="it ${i.laundry ? "off" : ""} ${a == "lock" && lock.has(i.id) ? "lock" : ""}" data-a="${a}" data-id="${i.id}" role="button" tabindex="0"><img src="${i.img}" alt=""><div>${i.fav ? "★ " : ""}${esc(i.name || CAT[i.cat])}<div class="mu" style="padding:0">${a == "lock" ? (lock.has(i.id) ? "נעול" : "לחיצה לנעילה") : i.laundry ? "בכביסה" : esc(i.color)}</div></div></div>`;
+        `<div class="it ${i.laundry ? "off" : ""} ${a == "lock" && lock.has(i.id) ? "lock" : ""}" data-a="${a}" data-id="${i.id}" role="button" tabindex="0"><img src="${i.img}" alt=""><div>${i.fav ? "★ " : ""}${esc(i.name || CAT[i.cat])}<div class="mu" style="padding:0">${a == "lock" ? (lock.has(i.id) ? "נעול" : "לחיצה לנעילה") : i.laundry ? "בכביסה" : esc(i.color)}${i.back?" · חזית וגב":""}${i.school?" · בית ספר":""}${i.cat==="outer"?(schoolOuter(i)?" · מותר לבית הספר":" · מחוץ לבית הספר"):""}</div></div></div>`;
       function look() {
+if(school()&&!complete(cur.map(get))){
+ const missing=["top","bottom","outer"].filter(c=>!I.some(i=>allowed(i)&&i.cat===c)).map(c=>c==="top"?"חולצת בית ספר עם סמל":c==="outer"?"ג׳קט חלק עם רוכסן או קפוצ׳ון חלק עם סמל בית הספר":"מכנסיים")
+ return '<div class="card">כדי להשלים לוק לבית הספר צריך '+missing.join(' וגם ')+'. בדוק מה בכביסה או הוסף פריט נקי.'+B("tab","לארון שלי","closet")+'</div>'}
         const a = cur.map(get).filter(Boolean);
         if (
           !I.some((i) => i.cat == "top" && !i.laundry) ||
@@ -566,7 +596,7 @@
           return `<h1>${h < 5 ? "לילה טוב" : h < 12 ? "בוקר טוב" : h < 18 ? "צהריים טובים" : "ערב טוב"}, אמרי</h1><div class="hero"><small>ASHKELON / TODAY</small><br>${W ? `<b style="font-size:34px">${Math.round(W.t)}°</b> אשקלון<p>${W.rain ? "יורד גשם. " : ""}עודכן ${esc(W.at)}</p>` : "<p>מזג האוויר לא זמין כרגע. בדקו חיבור לאינטרנט.</p>"}</div><h2>הלוק להיום</h2>${occSel()}${look()}${f ? `<div class="card"><p>הבושם המומלץ</p><b>${esc(f.name)}</b></div>` : ""}<h2>אירועים קרובים</h2><div class="card">${nx.map((o) => `<p>${esc(o.n)}, ${o.d.split("-").reverse().join(".")}</p>`).join("") || "<p>אין אירועים קרובים.</p>"}<div class="row">${B("occ", "הוספת אירוע")}</div></div><h2>הארון במספרים</h2><div class="card">${I.length} פריטים, ${I.filter((i) => i.laundry).length} בכביסה, ${S.outfits.length} לוקים שמורים</div>`;
         },
         closet() {
-          return `<h1>הארון שלי</h1><div class="row">${B("add", "הוספת פריט", "", "p")}${I.some((i) => i.laundry) ? B("clean", "הכביסה נקייה") : ""}</div><div class="row"><input id="q" placeholder="חיפוש לפי שם או מותג" value="${esc(flt.q)}"><select id="c">${opts([["", "הכל"], ...Object.entries(CAT), ["fav", "מועדפים"], ["laundry", "בכביסה"]], flt.c)}</select><select id="s">${opts(
+          return `<h1>הארון שלי</h1><div class="row">${B("bulk","ייבוא ארון")}${B("add", "הוספת פריט", "", "p")}${I.some((i) => i.laundry) ? B("clean", "הכביסה נקייה") : ""}</div><div class="row"><input id="q" placeholder="חיפוש לפי שם או מותג" value="${esc(flt.q)}"><select id="c">${opts([["", "הכל"], ...Object.entries(CAT), ["fav", "מועדפים"], ["laundry", "בכביסה"]], flt.c)}</select><select id="s">${opts(
             [
               ["new", "חדשים"],
               ["most", "הכי לבושים"],
@@ -644,7 +674,7 @@
         if (!cur.length || cur.some((id) => !get(id) || get(id).laundry)) gen();
         $("main").innerHTML =
           tab == "home" && !I.length && !S.seen
-            ? `<section class="hero"><small>01 / THE CLOSET</small><svg viewBox="0 0 320 205" fill="none" stroke="#eee" stroke-width="2"><defs><linearGradient id="silver" x2="1" y2=".7"><stop stop-color="white"/><stop offset=".44" stop-color="#878c96"/><stop offset=".6" stop-color="#f9fafc"/><stop offset="1" stop-color="#646972"/></linearGradient></defs><g transform="translate(150 10) rotate(12 66 90)" fill="#24262c"><path d="M12 0H118L130 175H75L63 64 54 175H0Z"/><path d="M12 12H118M63 12V46M16 21L42 39M116 21L93 39" opacity=".5"/></g><g transform="translate(24 24) rotate(-10 85 75)" fill="url(#silver)"><path d="M57 6Q85 30 113 6L150 18 175 72 137 87 131 72 136 159H34L39 72 33 87 -5 72 20 18Z"/><path d="M57 6Q85 49 113 6M34 151H136" stroke="#555"/></g></svg><h1>מה לובשים היום?</h1><p>הוסיפו כמה פריטים, ו־DR1P ירכיב מהם לוקים לפי מזג האוויר.</p><div class="row">${B("add", "צילום הפריט הראשון", "", "p")}${B("skip", "להציץ קודם")}</div></section>`
+            ? `<section class="hero"><small>03 / THE CLOSET</small><svg viewBox="0 0 320 205" fill="none" stroke="#eee" stroke-width="2"><defs><linearGradient id="silver" x2="1" y2=".7"><stop stop-color="white"/><stop offset=".44" stop-color="#878c96"/><stop offset=".6" stop-color="#f9fafc"/><stop offset="1" stop-color="#646972"/></linearGradient></defs><g transform="translate(150 10) rotate(12 66 90)" fill="#24262c"><path d="M12 0H118L130 175H75L63 64 54 175H0Z"/><path d="M12 12H118M63 12V46M16 21L42 39M116 21L93 39" opacity=".5"/></g><g transform="translate(24 24) rotate(-10 85 75)" fill="url(#silver)"><path d="M57 6Q85 30 113 6L150 18 175 72 137 87 131 72 136 159H34L39 72 33 87 -5 72 20 18Z"/><path d="M57 6Q85 49 113 6M34 151H136" stroke="#555"/></g></svg><h1>מה לובשים היום?</h1><p>הוסיפו כמה פריטים, ו־DR1P ירכיב מהם לוקים לפי מזג האוויר.</p><div class="row">${B("add", "צילום הפריט הראשון", "", "p")}${B("skip", "להציץ קודם")}${B("bulk","ייבוא ארון")}</div></section>`
             : views[tab]();
         $("nav").innerHTML = [
           ["home", "בית"],
@@ -677,7 +707,7 @@
           `<label>${l}<select name="${n}">${opts(a, v)}</select></label>`;
       function edit(i, isNew) {
         sheet(
-          `<img id="preview" src="${i.img}" style="width:100%;max-height:220px;object-fit:contain" alt=""><button type="button" id="cut">הסרת רקע אחיד</button>${inp("שם", "name", i.name)}${sel("קטגוריה", "cat", i.cat, Object.entries(CAT))}${sel("צבע", "color", i.color, COL)}${sel("סגנון", "style", i.style, STY)}${sel("עונה", "season", i.season, SEA)}${inp("מותג", "brand", i.brand)}${inp("מידה", "size", i.size)}${inp("מחיר בש״ח", "price", i.price, 'type="number" step="0.01" min="0" inputmode="decimal"')}${sel(
+          `<img id="preview" src="${i.img}" style="width:100%;max-height:220px;object-fit:contain" alt="">${i.variant?"<p>הדמיה לפי חולצת בית הספר הלבנה</p>":""}${i.back?'<button type="button" id="flip">הצגת הגב</button>':""}<button type="button" id="cut">הסרת רקע אחיד</button>${inp("שם", "name", i.name)}${sel("קטגוריה", "cat", i.cat, Object.entries(CAT))}${sel("חולצת בית ספר עם סמל","school",i.school?"1":"",[["","לא"],["1","כן"]])}${sel("שכבה עליונה לבית הספר","outerType",outerType(i),[["unknown","לא סומן · מחוץ ללוק בית ספר"],["zip","חלק עם רוכסן · מותר"],["emblem","חלק עם סמל בית הספר · מותר"],["plain","בלי רוכסן ובלי סמל · אסור"],["print","הדפס או רקמה בולטים · אסור"]])}${sel("צבע", "color", i.color, COL)}${sel("סגנון", "style", i.style, STY)}${sel("עונה", "season", i.season, SEA)}${inp("מותג", "brand", i.brand)}${inp("מידה", "size", i.size)}${inp("מחיר בש״ח", "price", i.price, 'type="number" step="0.01" min="0" inputmode="decimal"')}${sel(
             "מצב",
             "laundry",
             i.laundry ? 1 : "",
@@ -693,7 +723,7 @@
             Object.assign(
               i,
               v,
-              { img: $("#preview").src },
+              { img: $("#preview").dataset.front||$("#preview").src,school:v.cat==="top"&&v.school==="1" },
               { laundry: !!v.laundry, fav: !!v.fav },
             );
             await put(i);
@@ -710,7 +740,16 @@
                 gen();
               },
         );
+        const catField=$('dialog [name=cat]')
+        function syncFields(){
+          $('dialog [name=outerType]').parentElement.hidden=catField.value!=="outer"
+          $('dialog [name=school]').parentElement.hidden=catField.value!=="top"
+        }
+        catField.onchange=syncFields;syncFields()
         cutSetup(i);
+if(i.back)$("#flip").onclick=()=>{const pic=$("#preview"),front=pic.dataset.front
+if(front){pic.src=front;delete pic.dataset.front}else{pic.dataset.front=pic.src;pic.src=i.back}
+$("#cut").disabled=!front;$("#flip").textContent=front?"הצגת הגב":"הצגת החזית"};
       }
       $("#pic").onchange = async (e) => {
         const f = e.target.files[0];
@@ -911,10 +950,30 @@
         )
           render();
       };
-      document.onchange = (e) => {
+      act.bulk=()=>$("#bulk").click()
+$("#bulk").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return
+ try{
+ const d=JSON.parse(await f.text())
+ const ok=url=>/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(url)
+ if(d.app!=="dr1p-closet"||!Array.isArray(d.items)||d.items.length>200)throw Error()
+ const added=[],used=new Set(I.map(i=>i.id))
+ for(const item of d.items){
+ const {id,name,brand,cat,color,style,season,img,back,school}=item
+ if(!Number.isSafeInteger(id)||!Object.keys(CAT).includes(cat)||!COL.includes(color)||!STY.includes(style)||!SEA.includes(season)||typeof name!=="string"||typeof brand!=="string"||!ok(img)||(back!=null&&!ok(back)))throw Error()
+ if(used.has(id))continue
+ used.add(id)
+ added.push({id,name,brand,cat,color,style,season,img,back,school:cat==="top"&&school===true,wears:0,laundry:false,fav:false})
+ }
+ if(!added.length)return alert("כל הפריטים כבר בארון")
+ if(!confirm("להוסיף "+added.length+" פריטים לארון? הפריטים הקיימים יישמרו."))return
+ await tx("readwrite",s=>{for(const i of added)s.add(i,"i"+i.id)})
+ I.push(...added);await applyVariant();flt={q:"",c:"",s:"new"};tab="closet";gen();render();scrollTo(0,0)
+ }catch{alert("הייבוא נכשל. בחר קובץ ארון תקין ובדוק שיש מקום במכשיר.")}}
+document.onchange = (e) => {
         const { id, value } = e.target;
         if (id == "occ") {
-          occ = value;
+          occ = value; lock.clear();
           gen();
           render();
         }
@@ -1114,7 +1173,7 @@
           .join("");
       views.board =
         () => `<h1>סטודיו</h1><p>בחר פריט וגרור אותו למיקום הרצוי. לחיצה על פריט בארון מוסיפה אותו לקולאז׳.</p>
-<div class="strip">${tiles(I)}</div>${I.length ? "" : B("add", "הוספת פריט")}
+<div class="strip">${tiles(school()?I.filter(allowed):I)}</div>${I.length ? "" : B("add", "הוספת פריט")}
 <canvas width="1080" height="1350"></canvas>
 <div class="row">${[
           ["minus", "−"],
@@ -1261,7 +1320,7 @@
           a.href = c.toDataURL();
           a.click();
         },
-        use: () => {
+        use: () => {if(school()&&!complete(board.map(p=>get(p.id))))return alert("לבית הספר בחר רק חולצה עם סמל, מכנסיים ושכבה עליונה שמותרת בבית הספר. כל הפריטים צריכים להיות נקיים.");
           if (
             board.some((p) => get(p.id).laundry) ||
             !["top", "bottom"].every((cat) =>
@@ -1420,7 +1479,7 @@
         } catch {
           alert("לא ניתן לגשת לאחסון. צאו ממצב גלישה פרטית ונסו שוב.");
         }
-        render();
+        await applyVariant(); render();
         weather();
         navigator.storage?.persist?.();
         if ("serviceWorker" in navigator)
